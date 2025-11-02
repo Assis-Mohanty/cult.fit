@@ -1,3 +1,4 @@
+
 export type createHolidayDTO={
     stateId:number
     cityId:number

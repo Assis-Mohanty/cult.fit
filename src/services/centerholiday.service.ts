@@ -13,8 +13,9 @@ export async function createHolidayService(createholidayData:createHolidayDTO) {
 }
 
 export async function createMultipleHolidayService(startDate:Date,endDate:Date,baseData:Omit<createHolidayDTO,'thedata'>) {
-    const holiday=await createMultipleHolidays(startDate,endDate,baseData);
-    return holiday
+    const holidays = await createMultipleHolidays(startDate,endDate,baseData)
+    return holidays
+    
 }
 
 export async function createIdempotencyKeyService(createholidayData: createHolidayDTO) {
@@ -33,7 +34,7 @@ export async function createIdempotencyKeyService(createholidayData: createHolid
 
     await IdempotencyKey.create({ holidayId: holiday.id, idemKey: uuid }, { transaction });
 
-    await holiday.update({ idemkey: uuid }, { transaction });
+    await holiday.update({ idemKey: uuid }, { transaction });
 
     await transaction.commit();
 

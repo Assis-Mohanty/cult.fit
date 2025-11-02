@@ -3,6 +3,8 @@ import IdempotencyKey from "../models/idempotencykey";
 import sequelize from "../models/sequelize";
 import {  BadRequestError, NotFoundError } from "../utils/errors/app.error";
 import { createHolidayDTO } from "../dto/createHoliday.dto";
+import generateUUID from "../utils/helpers/generateUUID";
+
 
 export async function createHoliday(createholidayData:createHolidayDTO) {
     if(!createholidayData){
@@ -30,17 +32,23 @@ export async function createMultipleHolidays(startDate:Date,endDate:Date,baseDat
     }
 
     for(let i =new Date(start); i<=end;i.setDate(i.getDate()+1)){ 
-        
-            holidaydata.push({
-                ...baseData,
-                thedate:new Date(i),
-                holiday:true
-                })
-}
+        if(!await getHolidaywithDate(i)){           
+        const uuid = String(generateUUID());
+        holidaydata.push({
+        ...baseData,
+        thedate:new Date(i),
+        holiday:true,
+        idemKey:uuid
+        })}
+    }
+
+    
     const holidays=await CenterHolidays.bulkCreate(holidaydata,{
         returning:true
     })
-    
+    for(let i=0;i<holidays.length;i++){
+        await createIdempotencyKey(holidays[i].id , holidays[i].idemKey);
+    }
     return holidays
 }
 export async function getHoliday(id:number) {
@@ -51,6 +59,14 @@ export async function getHoliday(id:number) {
         return centerHoliday
     }
 
+export async function getHolidaywithDate(thedate:Date) {
+    const centerHoliday=await CenterHolidays.findOne({
+        where:{
+            thedate:thedate
+        }
+    })
+    return centerHoliday
+}
 
 export async function updateHoliday(id:number,updateHolidayData:createHolidayDTO) {
     if(!id){

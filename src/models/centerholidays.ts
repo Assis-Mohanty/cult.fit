@@ -10,7 +10,7 @@ class CenterHolidays extends Model<InferAttributes<CenterHolidays>,InferCreation
     declare thedate:Date
     declare createdAt:CreationOptional<Date>
     declare updatedAt:CreationOptional<Date>
-    declare idemkey:CreationOptional<string>
+    declare idemKey:CreationOptional<string>
 }
 
 
@@ -47,7 +47,7 @@ CenterHolidays.init({
             allowNull: true,
             type: DataTypes.DATE
           },
-          idemkey: {
+          idemKey: {
             allowNull: true,
             type: DataTypes.STRING,
             field: 'idem_key'

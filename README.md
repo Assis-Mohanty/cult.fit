@@ -28,4 +28,4 @@ centerName
 classes
 cityId
 stateId
-operationalHours
+operationalHours# cult.fit

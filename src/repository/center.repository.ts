@@ -1,6 +1,7 @@
 import { createCenterDTO } from "../dto/createCenter.dto";
 import Centre from "../models/centre";
 import { InternalServerError, NotFoundError } from "../utils/errors/app.error";
+import { getHolidaywithDate } from "./centerholidays.repository";
 
 export async function createCenterRepository(centerData: createCenterDTO) {
     const createCenter=await Centre.create(centerData);
@@ -14,6 +15,31 @@ export async function getCenterRepository(id:number) {
     } catch (error) {
         console.log(error)
         throw new InternalServerError("error in repository layer")
+    }
+}
+export async function createCenterHoliday(thedate:Date,centerData: createCenterDTO) {
+    const centerHoliday= await getHolidaywithDate(thedate)
+    const updatedCenterData:createCenterDTO={
+        centerName:centerData.centerName,
+        cityId:centerData.cityId,
+        stateId:centerData.stateId,
+        address:centerData.address,
+        operationHours:-1,
+    }
+    const center=await Centre.findOne({
+        where:{
+            address:centerData.address
+        }
+    })
+    if(!center){
+        throw new NotFoundError("Cannot get a center")
+    }
+    if(centerHoliday){
+        await Centre.update(updatedCenterData,{
+            where:{
+                id:center?.id
+            }
+        })
     }
 }
 

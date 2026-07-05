@@ -18,6 +18,12 @@ export async function getCenterService(id:number) {
     }
 }
 
+export async function createCenterHoliday(thedate:Date,) {
+    const centerHoliday:createCenterDTO=await createCenterHoliday(thedate);
+    return centerHoliday;
+
+}
+
 export async function updateCenterService(createCenter:createCenterDTO,id:number) {
     const center=await updateCenterRepository(createCenter,id);
     return center;

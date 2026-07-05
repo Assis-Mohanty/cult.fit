@@ -1,5 +1,5 @@
 import { NextFunction, Request, Response } from "express";
-import {  createIdempotencyKeyService, createMultipleHolidayService, deleteHolidayService, getHolidayService, updateHolidayService } from "../services/centerholiday.service";
+import {  createIdempotencyKeyService, createMultipleHolidayService, deleteHolidayService, getHolidayService, getHolidaywithDateService, updateHolidayService } from "../services/centerholiday.service";
 import { BadRequestError, InternalServerError } from "../utils/errors/app.error";
 
 export const createHolidayHandler=async(req:Request,res:Response,next:NextFunction)=>{
@@ -46,6 +46,20 @@ export const getHolidayHandler=async(req:Request,res:Response,next:NextFunction)
         throw new InternalServerError("Something went wrong while fetching a holiday")
     }
 }
+
+export const getHolidaywithDateHandler = async(req:Request,res:Response,next:NextFunction)=>{
+    try {
+        const centerHoliday=await getHolidaywithDateService(req.body.thedate);
+        res.status(200).json({
+            message:'successfully created a centerholiday',
+            data:centerHoliday
+        })
+    } catch (error) {
+        throw new BadRequestError("Something went wrong whwdasdile fetching a holiday")
+    }
+}
+
+
 
 export const deleteHolidayHandler=async(req:Request,res:Response,next:NextFunction)=>{
     try {

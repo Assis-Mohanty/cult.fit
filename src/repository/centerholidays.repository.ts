@@ -2,8 +2,9 @@ import CenterHolidays from "../models/centerholidays";
 import IdempotencyKey from "../models/idempotencykey";
 import sequelize from "../models/sequelize";
 import {  BadRequestError, NotFoundError } from "../utils/errors/app.error";
-import { createHolidayDTO } from "../dto/createHoliday.dto";
+import {  createHolidayDTO } from "../dto/createHoliday.dto";
 import generateUUID from "../utils/helpers/generateUUID";
+import { Op } from "sequelize";
 
 
 export async function createHoliday(createholidayData:createHolidayDTO) {
@@ -30,9 +31,17 @@ export async function createMultipleHolidays(startDate:Date,endDate:Date,baseDat
     if(end<=start){
         throw new BadRequestError("end date cannot be greater than the start date ")
     }
-
-    for(let i =new Date(start); i<=end;i.setDate(i.getDate()+1)){ 
-        if(!await getHolidaywithDate(i)){           
+    const exisiting=await CenterHolidays.findAll({
+        where:{
+            thedate:{
+                [Op.between]:[start,end]
+            }
+        }
+    })
+    const exisitingDates= new Set(exisiting.map(i=>i.thedate.toISOString().split('T')[0]))
+    for(let i =new Date(start); i<=end;i.setDate(i.getDate()+1)){
+        const dataString= i.toISOString().split('T')[0];
+        if(!exisitingDates.has(dataString)){         
         const uuid = String(generateUUID());
         holidaydata.push({
         ...baseData,
@@ -60,13 +69,15 @@ export async function getHoliday(id:number) {
     }
 
 export async function getHolidaywithDate(thedate:Date) {
-    const centerHoliday=await CenterHolidays.findOne({
+    const centerHoliday=await CenterHolidays.findAll({
         where:{
             thedate:thedate
         }
     })
     return centerHoliday
 }
+
+
 
 export async function updateHoliday(id:number,updateHolidayData:createHolidayDTO) {
     if(!id){

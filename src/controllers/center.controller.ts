@@ -60,8 +60,7 @@ export const updateCenterHandler=async (req:Request,res:Response,next:NextFuncti
             error:error
         })
     }
-
-
+    
 }
 
 

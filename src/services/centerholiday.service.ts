@@ -3,7 +3,7 @@ import CenterHolidays from "../models/centerholidays";
 import IdempotencyKey from "../models/idempotencykey";
 import sequelize from "../models/sequelize";
 
-import { createHoliday , createMultipleHolidays, deleteHoliday, getHoliday, updateHoliday } from "../repository/centerholidays.repository";
+import { createHoliday , createMultipleHolidays, deleteHoliday, getHoliday, getHolidaywithDate, updateHoliday } from "../repository/centerholidays.repository";
 import generateUUID from "../utils/helpers/generateUUID";
 
 export async function createHolidayService(createholidayData:createHolidayDTO) {
@@ -47,6 +47,10 @@ export async function createIdempotencyKeyService(createholidayData: createHolid
 }
 export async function getHolidayService(id:number) {
     const holiday = await getHoliday(id);
+    return holiday
+}
+export async function getHolidaywithDateService(thedate:Date){
+    const holiday=await getHolidaywithDate(thedate)
     return holiday
 }
 
